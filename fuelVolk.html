@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Учёт топлива и пробега</title>
+<style>
+:root{--bg:#f3f1ec;--card:#fff;--tx:#1b2330;--mu:#6b7482;--ln:#dcd8cf;--nv:#14213d;--au:#b08d3c;--er:#b3261e;--wk:#f7f3e8;--in:#faf9f6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1320;--card:#161f31;--tx:#e8e6df;--mu:#8f98a8;--ln:#2a3550;--nv:#0a0f1a;--au:#d4af5f;--er:#ff8a80;--wk:#1b2539;--in:#111a2b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1320;--card:#161f31;--tx:#e8e6df;--mu:#8f98a8;--ln:#2a3550;--nv:#0a0f1a;--au:#d4af5f;--er:#ff8a80;--wk:#1b2539;--in:#111a2b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 "Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+header{background:var(--nv);color:#f1ede0;padding:18px 20px;border-bottom:3px solid var(--au)}
+header h1{margin:0;font:600 22px Georgia,"Times New Roman",serif;letter-spacing:.5px}
+header p{margin:2px 0 0;color:#b9b39f;font-size:13px}
+.wrap{max-width:1180px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:8px;padding:16px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--mu);margin-bottom:4px}
+input,select{width:100%;padding:9px 10px;border:1px solid var(--ln);border-radius:5px;background:var(--in);color:var(--tx);font:inherit}
+input:focus,select:focus{outline:2px solid var(--au);outline-offset:-1px}
+h2{margin:0 0 12px;font:600 15px Georgia,serif;color:var(--au);letter-spacing:.5px;text-transform:uppercase}
+button{padding:9px 14px;border:1px solid var(--au);background:transparent;color:var(--au);border-radius:5px;font:inherit;cursor:pointer}
+button:hover{background:var(--au);color:#fff}
+button.pri{background:var(--nv);color:#f1ede0;border-color:var(--nv)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.sum div{border-left:3px solid var(--au);padding:4px 12px}
+.sum b{display:block;font:600 20px Georgia,serif}
+.sum span{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--mu)}
+.tw{overflow-x:auto;border:1px solid var(--ln);border-radius:8px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:0}
+th{background:var(--nv);color:#f1ede0;font-weight:500;font-size:12px;padding:10px 6px;text-align:center;position:sticky;top:0}
+td{border-top:1px solid var(--ln);padding:4px;text-align:right;white-space:nowrap}
+td input{text-align:right;padding:6px 4px;width:100%}
+td input[data-k=s],td input[data-k=e]{width:8.5ch}
+td input[data-k=f]{width:5.5ch}td input[data-k=w],td input[data-k=gw]{width:4.5ch}
+td.d{text-align:left;font-weight:600;position:sticky;left:0;background:var(--card);padding:4px 10px;z-index:1}
+td.d small{display:block;font-weight:400;color:var(--mu);font-size:11px}
+tr.we td,tr.we td.d{background:var(--wk)}
+tr.off td:not(.d):not(.ck){opacity:.55}
+td.ck{text-align:center}td.ck input{width:18px;min-width:0;height:18px}
+.ov{color:var(--au);font-weight:600}
+input::placeholder{color:var(--tx);opacity:.75}
+.bad{color:var(--er);font-weight:600}
+input.bad{border-color:var(--er)}
+.note{font-size:12px;color:var(--mu);margin-top:8px}
+.gz{display:none}body.gas .gz{display:block}
+tr.gr td{border-top:1px dashed var(--ln)}td.gl{text-align:center;color:var(--au);font-weight:600;font-size:12px}
+td input[data-k=g]{width:6ch}td input[data-k=gf]{width:5.5ch}
+td input[data-k=e]:not(.bad),td input[data-k=g]:not(.bad),td input[data-k=f],td input[data-k=gf],td input[data-k=w],td input[data-k=gw]{border-color:var(--au);background:rgba(176,141,60,.18)}
+header{position:relative}#th{position:absolute;right:16px;top:16px;color:#f1ede0;border-color:#b08d3c;padding:4px 10px}
+:root[data-theme="light"]{color-scheme:light}
+.cp{text-align:center;color:var(--mu);font-size:12px;padding:16px 0 8px}
+.ph,#dayPrint{display:none}
+.sm{padding:5px 9px;font-size:12px}
+body:not(.win) .wc{display:none}
+.seg{display:flex}.seg button{flex:1;padding:9px 10px;border-radius:0}
+.seg button:first-child{border-radius:5px 0 0 5px}.seg button:last-child{border-radius:0 5px 5px 0;margin-left:-1px}
+.seg button.on,.seg button.on:hover{background:var(--au);color:#fff;font-weight:600}
+td.tp{cursor:pointer;text-decoration:underline dotted var(--au);text-underline-offset:3px}
+#tip{position:absolute;z-index:50;display:none;max-width:240px;padding:8px 10px;border-radius:6px;background:var(--nv);color:#f1ede0;border:1px solid var(--au);font-size:13px;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.3);pointer-events:none}
+@media(max-width:640px){#th{position:static;margin-bottom:8px}.wrap{padding:10px}table{font-size:11px}td input{font-size:11px;padding:5px 2px}td{padding:3px 1px}th{font-size:10px;padding:8px 2px}td.d{padding:3px 4px}header h1{font-size:19px}}
+@media print{
+ body{background:#fff;color:#000;font-size:12px}
+ header,.noprint,.card.ctl{display:none!important}
+ .wrap{padding:0;max-width:none}
+ #tip{display:none!important}
+ .ph{display:block;margin-bottom:10px;border-bottom:2px solid #000;padding-bottom:6px}
+ .ph h2{color:#000;margin:0 0 4px;font-size:16px}
+ .tw{overflow:visible;border:0}
+ table{min-width:0;font-size:11px}
+ th{background:#eee!important;color:#000;position:static;border:1px solid #888}
+ td{border:1px solid #888}td.d{position:static;background:#fff}
+ tr.we td,tr.we td.d{background:#fff}
+ td input{border:0;background:none;padding:0;min-width:0;color:#000;text-align:right}
+ input::placeholder{color:#000;opacity:1}
+ .ov{color:#000}.bad{color:#000;text-decoration:underline}
+ .sum{margin-top:10px}.sum div{border-color:#000}
+ .card{border:0;padding:0}
+ .c-pr,.col-pr{display:none}
+ td input[data-k=e],td input[data-k=f],td input[data-k=g],td input[data-k=gf],td input[data-k=w],td input[data-k=gw]{background:none!important;border:0!important}
+ body.pd .wrap>*:not(#dayPrint){display:none!important}
+ body.pd #dayPrint{display:block}
+ #dayPrint h2{color:#000;font-size:18px}
+ #dayPrint table{min-width:0;width:100%;font-size:14px;margin:10px 0}
+ #dayPrint td{text-align:left;padding:8px}
+ .sig{margin-top:40px;display:flex;justify-content:space-between}
+}
+</style>
+</head>
+<body>
+<header><button id="th" class="noprint" title="Светлая / тёмная тема">◐</button><h1>Учёт топлива и пробега</h1><p>Путевой журнал автомобиля · расход по норме на 100 км</p></header>
+<div class="wrap">
+
+<div class="card ctl">
+ <h2>Автомобиль</h2>
+ <div class="grid">
+  <div><label>Выбор автомобиля</label><select id="car"></select></div>
+  <div><label>Марка</label><input id="brand"></div>
+  <div><label>Госномер</label><input id="plate"></div>
+  <div><label>Водитель</label><input id="driver"></div>
+  <div><label>Топливо</label><select id="gas"><option value="0">Только бензин</option><option value="1">Бензин + газ</option></select></div>
+ </div>
+ <div class="bar"><button id="addCar">+ Добавить автомобиль</button><button id="delCar">Удалить автомобиль</button></div>
+</div>
+
+<div class="card ctl">
+ <h2>Параметры месяца</h2>
+ <div class="grid">
+  <div><label>Месяц</label><input type="month" id="ym"></div>
+  <div><label>Сезон</label><div class="seg"><button type="button" id="sS">☀ Лето</button><button type="button" id="sW">❄ Зима</button></div></div>
+  <div><label>Норма, л/100 км</label><input id="norm" inputmode="decimal"></div>
+  <div><label>Спидометр на начало месяца</label><input id="odo0" inputmode="numeric"></div>
+  <div><label>Остаток в баке на начало, л</label><input id="fuel0" inputmode="decimal"></div>
+  <div class="gz"><label>Норма газа, л/100 км</label><input id="gnorm" inputmode="decimal"></div>
+  <div class="gz"><label>Остаток газа на начало, л</label><input id="gfuel0" inputmode="decimal"></div>
+ </div>
+ <p class="note">Пустые поля подставляются автоматически из предыдущего месяца (показаны бледным текстом). Норму меняйте при смене сезона — она сохранится для следующих месяцев. Сезон переключается кнопками «Лето / Зима» и, как норма, переходит на следующие месяцы. Зимой в таблице появляется колонка «Прогрев» (10% от нормы = 1 час), и прогрев входит в расход дня; летом колонка скрыта и в расчёт не входит (введённые часы сохраняются).</p>
+</div>
+
+<div class="card"><div class="sum" id="sum"></div></div>
+
+<div class="ph"><h2 id="phT"></h2><div id="phS"></div></div>
+
+<div class="tw"><table>
+ <thead><tr><th>Дата</th><th>Спидометр<br>начало</th><th>Спидометр<br>конец</th><th>Пробег,<br>км</th><th>Залито,<br>л</th><th class="wc">Прогрев,<br>ч</th><th>Расход,<br>л</th><th>Остаток<br>начало, л</th><th>Остаток<br>конец, л</th><th>Не ездил</th></tr></thead>
+ <tbody id="tb"></tbody>
+</table></div>
+<p class="note gz">Для автомобиля с газом каждый день занимает две строки: верхняя — бензин, нижняя («газ») — газ. В строке «газ» вводятся пробег на газе и заправка газа, остальной пробег считается на бензине.</p>
+
+<div class="card noprint" style="margin-top:16px">
+ <h2>Печать и данные</h2>
+ <div class="bar">
+  <button class="pri" id="pm">Печать за месяц</button>
+   <span style="display:flex;gap:6px;align-items:center"><select id="pdDay" style="width:auto"></select><button id="pdBtn">Печать за день</button></span>
+  <button id="ex">Сохранить копию (файл)</button>
+  <button id="im">Загрузить копию</button>
+  <input type="file" id="fi" accept=".json" hidden>
+ </div>
+ <p class="note">Данные хранятся в браузере этого устройства. Для переноса между телефоном и компьютером используйте файл копии. Печать за день — выберите число рядом с кнопкой и нажмите «Печать за день». Золотистым выделены поля, куда вводятся данные: «Спидометр конец» и «Залито».</p>
+</div>
+
+<div id="dayPrint"></div><script>if(document.documentMode){document.body.innerHTML='<div style="font:18px Arial;padding:30px;max-width:520px;margin:40px auto;border:2px solid #b08d3c">Приложение не работает в Internet Explorer. Откройте этот файл в Microsoft Edge, Google Chrome, Яндекс Браузере или Firefox.</div>'}</script>
+<footer class="cp">© 2026 Волков Андрей Владимирович. Все права защищены. · dryniavolk@yahoo.com</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let db=null;
+try{db=JSON.parse(localStorage.getItem('fuel_v1'))}catch(e){}
+if(!db||!db.cars)db={cars:[{id:'c1',brand:'',plate:'',driver:''}],data:{},car:'c1',ym:new Date().toISOString().slice(0,7)};
+const save=()=>{try{localStorage.setItem('fuel_v1',JSON.stringify(db))}catch(e){}};
+const num=v=>{if(v===''||v==null)return null;const x=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isNaN(x)?null:x};
+const r3=x=>Math.round(Math.round(x*1e8)/1e6)/100;
+const f3=x=>x.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fN=x=>x.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fh=x=>x.toLocaleString('ru-RU',{maximumFractionDigits:2});
+const f0=x=>x.toLocaleString('ru-RU',{maximumFractionDigits:0});
+const MN=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+const WD=['вс','пн','вт','ср','чт','пт','сб'];
+const curCar=()=>db.cars.find(c=>c.id===db.car)||db.cars[0];
+const key=(c,ym)=>c+'|'+ym;
+const mon=()=>{const k=key(db.car,db.ym);return db.data[k]||(db.data[k]={days:{}})};
+function prevYm(ym){let[y,m]=ym.split('-').map(Number);m--;if(m<1){m=12;y--}return y+'-'+String(m).padStart(2,'0')}
+
+function calc(car,ym,depth=0){
+ const m=db.data[key(car,ym)]||{days:{}};
+ const pk=prevYm(ym);
+ const p=(depth<48&&db.data[key(car,pk)])?calc(car,pk,depth+1):null;
+ const odo0=num(m.odo0)??(p?p.odoEnd:0);
+ const fuel0=num(m.fuel0)??(p?p.balEnd:0);
+ const norm=r3(num(m.norm)??(p?p.norm:0));
+ const winter=(m.season!==undefined?m.season:(p&&p.winter?'w':'s'))==='w';const gas=!!(db.cars.find(x=>x.id===car)||{}).gas;const gnorm=r3(num(m.gnorm)??(p?p.gnorm:0));const gfuel0=num(m.gfuel0)??(p?p.gbalEnd:0);
+ const[y,mm]=ym.split('-').map(Number);const n=new Date(y,mm,0).getDate();
+ let odo=odo0,bal=fuel0,tk=0,tf=0,tc=0,twh=0,twl=0,tgwh=0,tgwl=0;const rows=[];let gbal=gfuel0,tgk=0,tgf=0,tgc=0;
+ for(let d=1;d<=n;d++){
+  const dd=(m.days&&m.days[d])||{};
+  const wd=new Date(y,mm-1,d).getDay();const s=num(dd.s),e=num(dd.e),f=num(dd.f)||0,off=dd.off!==undefined?!!dd.off:(wd===0||wd===6);
+  const start=s??odo;
+  let km=0,end=start;
+  if(e!=null&&!off){km=e-start;if(km>=0)end=e}
+  const tkm=km>0?km:0;const gk=gas&&!off?Math.min(Math.max(num(dd.g)||0,0),tkm):0;const gover=gas&&!off&&(num(dd.g)||0)>tkm;const petk=tkm-gk;const gf=gas?(num(dd.gf)||0):0;const base=petk>0?r3(petk*norm/100):0;const wh=off||!winter?0:Math.max(num(dd.w)||0,0);const warm=wh>0?r3(wh*norm/10):0;const cons=warm>0?r3(base+warm):base;const gbase=gk>0?r3(gk*gnorm/100):0;const gwh=gas&&!off&&winter?Math.max(num(dd.gw)||0,0):0;const gwarm=gwh>0?r3(gwh*gnorm/10):0;const gcons=gwarm>0?r3(gbase+gwarm):gbase;
+  const bs=bal;bal=r3(bal+f-cons);const gbs=gbal;gbal=r3(gbal+gf-gcons);
+  rows.push({d,start,end,km:petk,tkm,gk,gover,gf,gcons,gwh,gwarm,gbs,gbe:gbal,glow:gbal<0,f,cons,wh,warm,bs,be:bal,off,e,ov:s!=null,neg:km<0,low:bal<0});
+  if(km>0)tk+=km;tf+=f;tc+=cons;tgk+=gk;tgf+=gf;tgc+=gcons;twh+=wh;twl+=warm;tgwh+=gwh;tgwl+=gwarm;odo=end;
+ }
+ return{winter,rows,odo0,fuel0,norm,odoEnd:odo,balEnd:bal,tk,tf:r3(tf),tc:r3(tc),n,gas,gnorm,gfuel0,gbalEnd:gbal,tgk,tgf:r3(tgf),tgc:r3(tgc),twh,twl:r3(twl),tgwh,tgwl:r3(tgwl)};
+}
+
+function buildCars(){
+ $('car').innerHTML=db.cars.map(c=>`<option value="${c.id}">${(c.brand||'Без названия')+' '+(c.plate||'')}</option>`).join('');
+ $('car').value=db.car;
+ const c=curCar();$('brand').value=c.brand||'';$('plate').value=c.plate||'';$('driver').value=c.driver||'';$('gas').value=c.gas?'1':'0';
+}
+function fillDays(n){const s=$('pdDay'),cur=+s.value||0;let o='';for(let d=1;d<=n;d++)o+='<option value="'+d+'">День '+String(d).padStart(2,'0')+'</option>';s.innerHTML=o;const t=new Date(),ym=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0');s.value=String(cur&&cur<=n?cur:(db.ym===ym?t.getDate():1))}
+function buildTable(){
+ const[y,mm]=db.ym.split('-').map(Number);const n=new Date(y,mm,0).getDate();
+ fillDays(n);const m=mon();let h='';const G=!!curCar().gas,R=G?' rowspan="2"':'';
+ for(let d=1;d<=n;d++){
+  const dt=new Date(y,mm-1,d),w=dt.getDay(),dd=m.days[d]||{};
+  h+=`<tr data-d="${d}" class="${w==0||w==6?'we':''}"><td class="d"${R}>${String(d).padStart(2,'0')}<small>${WD[w]}</small></td>
+  <td><input data-k="s" inputmode="numeric" value="${dd.s??''}"></td>
+  <td><input data-k="e" inputmode="numeric" placeholder="—" value="${dd.e??''}"></td>
+  <td class="km"></td>
+  <td><input data-k="f" inputmode="decimal" placeholder="—" value="${dd.f??''}"></td>
+  <td class="wc"><input data-k="w" inputmode="decimal" placeholder="—" value="${dd.w??''}"></td>
+  <td class="cs"></td><td class="bs"></td><td class="be"></td><td class="ck"${R}><input type="checkbox" data-k="off" ${dd.off?'checked':''}></td>
+  </tr>`+(G?`<tr class="gr ${w==0||w==6?'we':''}" data-d="${d}"><td colspan="2" class="gl">газ</td><td><input data-k="g" inputmode="numeric" placeholder="—" value="${dd.g??''}"></td><td><input data-k="gf" inputmode="decimal" placeholder="—" value="${dd.gf??''}"></td><td class="wc"><input data-k="gw" inputmode="decimal" placeholder="—" value="${dd.gw??''}"></td><td class="gc"></td><td class="gbs"></td><td class="gbe"></td></tr>`:'');
+ }
+ $('tb').innerHTML=h;
+}
+function update(){
+ const c=calc(db.car,db.ym),m=mon();
+ document.body.classList.toggle('win',c.winter);$('sW').classList.toggle('on',c.winter);$('sS').classList.toggle('on',!c.winter);
+ $('norm').placeholder=fN(c.norm);$('gnorm').placeholder=fN(c.gnorm);$('gfuel0').placeholder=f3(c.gfuel0);$('odo0').placeholder=f0(c.odo0);$('fuel0').placeholder=f3(c.fuel0);
+ [...$('tb').querySelectorAll('tr:not(.gr)')].forEach((tr,i)=>{
+  const r=c.rows[i];tr.classList.toggle('off',r.off);
+  const si=tr.querySelector('[data-k=s]');si.placeholder=f0(r.start);si.classList.toggle('ov',r.ov);si.disabled=r.off;tr.querySelector('[data-k=off]').checked=r.off;
+  const ei=tr.querySelector('[data-k=e]');ei.classList.toggle('bad',r.neg);ei.disabled=r.off;
+  const k=tr.querySelector('.km');k.textContent=r.off?'—':(r.neg?'ошибка':f0(r.km));k.className='km'+(r.neg?' bad':'');
+  const wi=tr.querySelector('[data-k=w]');wi.disabled=r.off;const cs=tr.querySelector('.cs');cs.textContent=r.cons?f3(r.cons):'—';const tp=r.warm?'В том числе прогрев: '+f3(r.warm)+' л ('+fh(r.wh)+' ч)':'';cs.title=tp;cs.dataset.tip=tp;cs.classList.toggle('tp',!!tp);
+  tr.querySelector('.bs').textContent=f3(r.bs);
+  const g2=tr.nextElementSibling;if(c.gas&&g2&&g2.classList.contains('gr')){g2.classList.toggle('off',r.off);const gi=g2.querySelector('[data-k=g]');gi.disabled=r.off;gi.classList.toggle('bad',r.gover);g2.querySelector('[data-k=gw]').disabled=r.off;const gc=g2.querySelector('.gc');gc.textContent=r.gcons?f3(r.gcons):'—';const gtp=r.gwarm?'В том числе прогрев на газе: '+f3(r.gwarm)+' л ('+fh(r.gwh)+' ч)':'';gc.title=gtp;gc.dataset.tip=gtp;gc.classList.toggle('tp',!!gtp);g2.querySelector('.gbs').textContent=f3(r.gbs);const gb=g2.querySelector('.gbe');gb.textContent=f3(r.gbe);gb.className='gbe'+(r.glow?' bad':'')}
+  const b=tr.querySelector('.be');b.textContent=f3(r.be);b.className='be'+(r.low?' bad':'');b.title=r.low?'Остаток отрицательный: проверьте заправки':'';
+ });
+ const low=c.rows.find(r=>r.low);
+ $('sum').innerHTML=`<div><span>Пробег за месяц</span><b>${f0(c.tk)} км</b></div><div><span>Заправлено${c.gas?' (бензин)':''}</span><b>${f3(c.tf)} л</b></div><div><span>Израсходовано${c.gas?' (бензин)':''}</span><b>${f3(c.tc)} л</b></div><div><span>Остаток на конец${c.gas?' (бензин)':''}</span><b class="${c.balEnd<0?'bad':''}">${f3(c.balEnd)} л</b></div><div><span>Спидометр на конец</span><b>${f0(c.odoEnd)}</b></div>`
+ +(c.twh>0?`<div><span>Прогрев за месяц</span><b>${fh(c.twh)} ч · ${f3(c.twl)} л</b></div>`:'')+(c.tgwh>0?`<div><span>Прогрев на газе за месяц</span><b>${fh(c.tgwh)} ч · ${f3(c.tgwl)} л</b></div>`:'')+(c.gas?`<div><span>Пробег на газе</span><b>${f0(c.tgk)} км</b></div><div><span>Газ заправлено</span><b>${f3(c.tgf)} л</b></div><div><span>Газ израсходовано</span><b>${f3(c.tgc)} л</b></div><div><span>Остаток газа на конец</span><b class="${c.gbalEnd<0?'bad':''}">${f3(c.gbalEnd)} л</b></div>`:'')+(low?`<div><span class="bad">Внимание</span><b class="bad" style="font-size:14px">Минус в баке с ${low.d}-го числа</b></div>`:'');
+ const car=curCar();
+ $('phT').textContent=`Журнал учёта топлива и пробега — ${MN[+db.ym.slice(5)-1]} ${db.ym.slice(0,4)}`;
+ $('phS').textContent=`${car.brand||''} ${car.plate||''} · Водитель: ${car.driver||'—'} · Норма: ${fN(c.norm)} л/100 км`;
+}
+function render(){
+ $('ym').value=db.ym;const m=mon();
+ $('gnorm').value=m.gnorm??'';$('gfuel0').value=m.gfuel0??'';document.body.classList.toggle('gas',!!curCar().gas);$('norm').value=m.norm??'';$('odo0').value=m.odo0??'';$('fuel0').value=m.fuel0??'';
+ buildCars();buildTable();update();
+}
+
+$('car').onchange=e=>{db.car=e.target.value;save();render()};
+['brand','plate','driver'].forEach(id=>$(id).oninput=e=>{curCar()[id]=e.target.value;save();update();
+ const o=[...$('car').options].find(x=>x.value===db.car);if(o)o.textContent=(curCar().brand||'Без названия')+' '+(curCar().plate||'')});
+$('gas').onchange=e=>{curCar().gas=e.target.value==='1';save();render()};
+$('addCar').onclick=()=>{const id='c'+Date.now();db.cars.push({id,brand:'',plate:'',driver:''});db.car=id;save();render();$('brand').focus()};
+$('delCar').onclick=()=>{
+ if(db.cars.length<2){alert('Нельзя удалить единственный автомобиль.');return}
+ if(!confirm('Удалить автомобиль и все его записи?'))return;
+ Object.keys(db.data).filter(k=>k.startsWith(db.car+'|')).forEach(k=>delete db.data[k]);
+ db.cars=db.cars.filter(c=>c.id!==db.car);db.car=db.cars[0].id;save();render()};
+$('sW').onclick=()=>{mon().season='w';save();update()};
+$('sS').onclick=()=>{mon().season='s';save();update()};
+$('ym').onchange=e=>{if(!e.target.value)return;db.ym=e.target.value;save();render()};
+['norm','odo0','fuel0','gnorm','gfuel0'].forEach(id=>$(id).oninput=e=>{mon()[id]=e.target.value;save();update()});
+$('tb').addEventListener('input',e=>{
+ const t=e.target,k=t.dataset.k;if(!k)return;
+ const d=t.closest('tr').dataset.d,m=mon();m.days[d]=m.days[d]||{};
+ m.days[d][k]=k==='off'?t.checked:t.value;save();update()});
+const tipEl=document.createElement('div');tipEl.id='tip';document.body.appendChild(tipEl);let tipT=0;
+const hideTip=()=>{tipEl.style.display='none';clearTimeout(tipT)};
+document.addEventListener('click',e=>{
+ const c=e.target.closest&&e.target.closest('td.tp');
+ if(!c||!c.dataset.tip){hideTip();return}
+ tipEl.textContent=c.dataset.tip;tipEl.style.display='block';
+ const r=c.getBoundingClientRect(),w=tipEl.offsetWidth,h=tipEl.offsetHeight;
+ let x=r.left+window.scrollX+r.width/2-w/2;x=Math.max(window.scrollX+6,Math.min(x,window.scrollX+document.documentElement.clientWidth-w-6));
+ let y=r.top+window.scrollY-h-8;if(r.top<h+12)y=r.bottom+window.scrollY+8;
+ tipEl.style.left=x+'px';tipEl.style.top=y+'px';clearTimeout(tipT);tipT=setTimeout(hideTip,4000)});
+window.addEventListener('scroll',hideTip,{passive:true});
+$('tb').addEventListener('click',e=>{const b=e.target.closest('[data-pd]');if(b)printDay(+b.dataset.pd)});
+
+function printDay(d){
+ const c=calc(db.car,db.ym),r=c.rows[d-1],car=curCar();
+ const dt=`${String(d).padStart(2,'0')}.${db.ym.slice(5)}.${db.ym.slice(0,4)}`;
+ $('dayPrint').innerHTML=`<h2>Путевая запись за ${dt}</h2>
+ <div>${car.brand||''} ${car.plate||''} · Водитель: ${car.driver||'—'}</div>
+ <table>${[['Спидометр на начало дня',f0(r.start)],['Спидометр на конец дня',r.off?'—':f0(r.end)],['Пробег за день, км',r.off?'не ездил':f0(r.tkm)],['Норма расхода, л/100 км',fN(c.norm)],['Израсходовано'+(c.gas?' бензина':'')+', л',f3(r.cons)],].concat(r.wh>0?[['В том числе прогрев, ч / л',fh(r.wh)+' ч / '+f3(r.warm)+' л']]:[]).concat([['Заправлено, л',f3(r.f)],['Остаток на начало дня, л',f3(r.bs)],['Остаток на конец дня, л',f3(r.be)]]).concat(c.gas?[['Пробег на газе, км',f0(r.gk)],['Норма газа, л/100 км',fN(c.gnorm)],['Израсходовано газа, л',f3(r.gcons)],].concat(r.gwh>0?[['В том числе прогрев на газе, ч / л',fh(r.gwh)+' ч / '+f3(r.gwarm)+' л']]:[]).concat([['Заправлено газа, л',f3(r.gf)],['Остаток газа на начало дня, л',f3(r.gbs)],['Остаток газа на конец дня, л',f3(r.gbe)]]):[]).map(x=>`<tr><td>${x[0]}</td><td><b>${x[1]}</b></td></tr>`).join('')}</table>
+ <div class="sig"><span>Водитель: ____________</span><span>Механик: ____________</span></div><footer class="cp">© 2026 Волков Андрей Владимирович. Все права защищены. · dryniavolk@yahoo.com</footer>`;
+ document.body.classList.add('pd');
+ const done=()=>document.body.classList.remove('pd');
+ window.addEventListener('afterprint',done,{once:true});
+ window.print();
+}
+const applyTheme=()=>{const dk=db.theme==='dark';document.documentElement.setAttribute('data-theme',dk?'dark':'light');$('th').textContent=dk?'☀ Светлая тема':'☾ Тёмная тема'};applyTheme();
+$('th').onclick=()=>{db.theme=(db.theme==='dark')?'light':'dark';save();applyTheme()};
+$('pm').onclick=()=>{document.body.classList.remove('pd');window.print()};
+$('pdBtn').onclick=()=>printDay(+$('pdDay').value);
+$('ex').onclick=()=>{
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));
+ a.download='fuel-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click()};
+$('im').onclick=()=>$('fi').click();
+$('fi').onchange=e=>{
+ const f=e.target.files[0];if(!f)return;const rd=new FileReader();
+ rd.onload=()=>{try{const x=JSON.parse(rd.result);if(!x.cars||!x.data)throw 0;
+  if(!confirm('Заменить текущие данные загруженной копией?'))return;db=x;save();render()}catch(err){alert('Файл не похож на копию данных.')}};
+ rd.readAsText(f)};
+render();
+</script>
+</body>
+</html>
