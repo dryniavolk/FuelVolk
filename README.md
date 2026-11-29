@@ -43,5 +43,6 @@
 * **Сохранить копию:** выгружает файл со всеми данными.
 * **Загрузить копию:** восстанавливает данные из файла (используйте для переноса между ПК и телефоном).
 📥 [Скачать APK](https://github.com/dryniavolk/FuelVolk/raw/main/fuelVolk__v1.0.0.APK)
+💻 [Скачать HTML-файл](https://github.com/dryniavolk/FuelVolk/raw/main/fuelVolk.html)
 ---
 © 2026 Волков Андрей Владимирович | [dryniavolk@yahoo.com](mailto:dryniavolk@yahoo.com)
