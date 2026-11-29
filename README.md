@@ -42,6 +42,6 @@
 Данные хранятся локально в браузере/устройстве.
 * **Сохранить копию:** выгружает файл со всеми данными.
 * **Загрузить копию:** восстанавливает данные из файла (используйте для переноса между ПК и телефоном).
-📥 [Скачать APK]([fuelVolk__v1.0.0.APK](https://github.com/dryniavolk/FuelVolk/blob/main/fuelVolk__v1.0.0.APK)
+📥 [Скачать APK](https://github.com/dryniavolk/FuelVolk/raw/main/fuelVolk__v1.0.0.APK)
 ---
 © 2026 Волков Андрей Владимирович | [dryniavolk@yahoo.com](mailto:dryniavolk@yahoo.com)
